@@ -52,9 +52,9 @@ gh variable set NEON_PROJECT_ID -R whitebirchio/trader --body <project-id>
 |---|---|---|---|---|
 | production | `TraderProduction` | `trader-engine-production` | `https://fietbbxxxeyhge5eqpsa3455ym0tzodw.lambda-url.us-east-1.on.aws/healthz` | `trader-alarms-production` |
 
-- **Schedule:** EventBridge Scheduler `trader-tick-<env>`, `cron(0/15 * * * ? *)`, runs `TICK_JOBS`.
+- **Schedule:** EventBridge Scheduler runs `TICK_JOBS` every 15 minutes on weekdays 07:00–17:45 ET (`trader-tick-<env>`) and hourly otherwise (`trader-tick-weekday-quiet-<env>`, `trader-tick-weekend-quiet-<env>`), so the Neon database can sleep off-hours (ADR-019).
 - **Logs:** CloudWatch `/aws/lambda/trader-engine-<env>` (30 days).
-- **Alarms:** emails on any Lambda error, and when there's been no invocation for an hour.
+- **Alarms:** emails on any Lambda error, and when there's been no invocation for two hours.
 - **Run on demand** (it doesn't wait for the tick): `npm run invoke -- --env production --jobs heartbeat,sync-broker`. A slot already claimed returns `duplicate`.
 - **Before merge:** CI's `migrate-check` applies the branch's migrations to a temporary copy of production and deletes it (`scripts/ci-migrate-check.sh`). It prints only pass or fail, because the copy holds live data and the logs are public; rerun it locally with `NEON_API_KEY` and `NEON_PROJECT_ID` set to see an error.
 

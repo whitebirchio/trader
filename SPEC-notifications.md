@@ -12,7 +12,7 @@
 
 Email you about what Trader does, without you having to look. Every meaningful autonomous action is already an audit event (ADR-008). This module turns those events into email:
 
-- **Urgent events go out immediately**, within one 15-minute tick: anything that stops trading, or needs you.
+- **Urgent events go out immediately**, within one tick: anything that stops trading, or needs you. That's 15 minutes on weekdays 07:00–17:45 ET, and up to an hour otherwise (ADR-019).
 - **Everything else goes in one daily digest** after each trading day's close: fills, clips, rejections, and an account summary.
 - **Delivery is reliable and never doubled.** Emails are queued in an outbox before sending, keyed by the audit events they cover. A failed send is retried, and a redelivered cron tick or an overlapping run never sends twice.
 - **Cost is $0.** Cloudflare Email Routing's send-to-verified-address path is free on the Workers Free plan and doesn't count toward any quota.

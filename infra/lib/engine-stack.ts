@@ -11,7 +11,7 @@ import * as scheduler from "aws-cdk-lib/aws-scheduler";
 import * as ses from "aws-cdk-lib/aws-ses";
 import * as sns from "aws-cdk-lib/aws-sns";
 import * as subs from "aws-cdk-lib/aws-sns-subscriptions";
-import { ENGINE_PARAMETERS, MCP_PARAMETERS, TICK_JOBS } from "@trader/core";
+import { ENGINE_PARAMETERS, MCP_PARAMETERS, TICK_JOBS, TICK_SCHEDULE } from "@trader/core";
 import type { Construct } from "constructs";
 import { Dashboard } from "./dashboard.js";
 import { MAIL_DOMAIN, NOTIFY_FROM, OWNER_EMAIL, type TradingEnv, secretsPath } from "./config.js";
@@ -93,25 +93,32 @@ export class EngineStack extends Stack {
       new CfnOutput(this, `DkimRecord${i + 1}`, { value: `${r.name} CNAME ${r.value}`, description: "Add in Cloudflare DNS (DNS only)" });
     });
 
-    // Every 15 minutes; the scheduled time feeds the job runner's slot (ADR-007).
+    // The shared tick (ADR-019): every 15 minutes on weekdays 07:00–17:45 ET,
+    // hourly otherwise, so the Neon database can sleep off-hours. Three
+    // schedules that never fire at the same instant; the scheduled time feeds
+    // the job runner's slot (ADR-007).
     const schedulerRole = new iam.Role(this, "SchedulerRole", {
       assumedBy: new iam.ServicePrincipal("scheduler.amazonaws.com", {
         conditions: { StringEquals: { "aws:SourceAccount": this.account } },
       }),
     });
     fn.grantInvoke(schedulerRole);
-    new scheduler.CfnSchedule(this, "Tick", {
-      name: `trader-tick-${env}`,
-      scheduleExpression: "cron(0/15 * * * ? *)",
-      scheduleExpressionTimezone: "UTC",
-      flexibleTimeWindow: { mode: "OFF" },
-      target: {
-        arn: fn.functionArn,
-        roleArn: schedulerRole.roleArn,
-        input: JSON.stringify({ jobs: [...TICK_JOBS], scheduledTime: "<aws.scheduler.scheduled-time>" }),
-        retryPolicy: { maximumRetryAttempts: 2, maximumEventAgeInSeconds: 600 },
-      },
-    });
+    const tick = (id: string, name: string, scheduleExpression: string) =>
+      new scheduler.CfnSchedule(this, id, {
+        name,
+        scheduleExpression,
+        scheduleExpressionTimezone: TICK_SCHEDULE.timezone,
+        flexibleTimeWindow: { mode: "OFF" },
+        target: {
+          arn: fn.functionArn,
+          roleArn: schedulerRole.roleArn,
+          input: JSON.stringify({ jobs: [...TICK_JOBS], scheduledTime: "<aws.scheduler.scheduled-time>" }),
+          retryPolicy: { maximumRetryAttempts: 2, maximumEventAgeInSeconds: 600 },
+        },
+      });
+    tick("Tick", `trader-tick-${env}`, TICK_SCHEDULE.expressions.busy);
+    tick("TickWeekdayQuiet", `trader-tick-weekday-quiet-${env}`, TICK_SCHEDULE.expressions.weekdayQuiet);
+    tick("TickWeekendQuiet", `trader-tick-weekend-quiet-${env}`, TICK_SCHEDULE.expressions.weekendQuiet);
 
     // The daily check (SPEC-portfolio): its own schedule, every 15 minutes on
     // weekdays 13:00–20:59 UTC, which covers 9:45–15:30 ET in both EST and EDT.
@@ -182,10 +189,13 @@ export class EngineStack extends Stack {
     });
     const silent = new cloudwatch.Alarm(this, "SilenceAlarm", {
       alarmName: `trader-${env}-not-running`,
-      alarmDescription: "No Trader engine invocation in an hour: the schedule or the function is broken.",
+      // Off-hours the tick is hourly (ADR-019), so one hour with no invocation
+      // can be a DST edge rather than a fault: alarm on two in a row.
+      alarmDescription: "No Trader engine invocation in two hours: the schedule or the function is broken.",
       metric: fn.metricInvocations({ period: Duration.hours(1), statistic: "Sum" }),
       threshold: 1,
-      evaluationPeriods: 1,
+      evaluationPeriods: 2,
+      datapointsToAlarm: 2,
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
       treatMissingData: cloudwatch.TreatMissingData.BREACHING,
     });

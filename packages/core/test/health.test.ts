@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../src/db/client.js";
-import { getHealth } from "../src/health.js";
+import { getHealth, heartbeatMaxAgeMs } from "../src/health.js";
 import { runJob } from "../src/jobs.js";
 import { createTestDb, deps } from "./helpers.js";
 
@@ -37,10 +37,29 @@ describe("getHealth", () => {
     expect(health.reason).toMatch(/minutes ago/);
   });
 
+  it("allows two hourly beats off-hours (ADR-019)", async () => {
+    const saturday = new Date("2026-11-28T15:00:00Z"); // Sat 10:00 ET
+    await runJob(deps(db, "staging"), "heartbeat", saturday);
+    expect((await getHealth(db, "staging", new Date(saturday.getTime() + 90 * 60_000))).status).toBe("healthy");
+    expect((await getHealth(db, "staging", new Date(saturday.getTime() + 121 * 60_000))).status).toBe("unhealthy");
+  });
+
   it("ignores failed heartbeats", async () => {
     await runJob(deps(db, "staging"), "heartbeat", t0, async () => {
       throw new Error("db hiccup");
     });
     expect((await getHealth(db, "staging", minutes(1))).status).toBe("unhealthy");
+  });
+});
+
+describe("heartbeatMaxAgeMs", () => {
+  const ms = (minutes: number) => minutes * 60_000;
+  it("is 30 minutes inside the weekday busy hours", () => {
+    expect(heartbeatMaxAgeMs(new Date("2026-11-30T15:00:00Z"))).toBe(ms(30)); // Mon 10:00 ET
+  });
+  it("is 2 hours off-hours, and for the first hour of the busy window", () => {
+    expect(heartbeatMaxAgeMs(new Date("2026-11-30T03:00:00Z"))).toBe(ms(120)); // Sun 22:00 ET
+    expect(heartbeatMaxAgeMs(new Date("2026-11-30T12:05:00Z"))).toBe(ms(120)); // Mon 07:05 ET: the last beat may be 06:00
+    expect(heartbeatMaxAgeMs(new Date("2026-11-30T13:05:00Z"))).toBe(ms(30)); // Mon 08:05 ET
   });
 });
