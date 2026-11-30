@@ -213,7 +213,7 @@ Each one totals exactly to the figure it explains, to the cent, and a test prove
   - Labelled **indicative**: thin trading, prices about 16 minutes delayed.
   - Never added into today's P&L, the ranges, the Sankeys or the track record. Those stay on regular-session closes.
 - **When:** pre-market from 4:00 to 9:30 ET, and after hours from the close to 8:00 PM ET, on trading days. Half days end earlier, so the session times come from Alpaca's market calendar. On weekends and holidays, the page shows the last session and its after-hours close.
-- **Where it comes from: a new engine job, `extended-prices`.** It runs on the 15-minute tick in those windows, takes each held symbol's latest 1-minute SIP bar (16 minutes delayed, the same free feed as the daily bars), and stores it. It's market data only:
+- **Where it comes from: a new engine job, `extended-prices`.** It runs on the tick in those windows (every 15 minutes from 07:00 ET to 17:45 ET, hourly outside that, per ADR-019), takes each held symbol's latest 1-minute SIP bar (16 minutes delayed, the same free feed as the daily bars), and stores it. It's market data only:
   - it makes no orders;
   - risk, the drawdown index and rebalance never read it;
   - it changes nothing that trades.

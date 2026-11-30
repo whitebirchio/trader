@@ -53,14 +53,22 @@ describe("EngineStack", () => {
   const schedules = (t: Template) => Object.values(t.findResources("AWS::Scheduler::Schedule")) as Schedule[];
   const named = (t: Template, name: string) => schedules(t).find((s) => s.Properties.Name === name);
 
-  it("ticks every 15 minutes with the full job list and the scheduled time", () => {
-    production.resourceCountIs("AWS::Scheduler::Schedule", 2);
-    const tick = named(production, "trader-tick-production");
-    expect(tick?.Properties.ScheduleExpression).toBe("cron(0/15 * * * ? *)");
-    expect(JSON.parse(tick?.Properties.Target.Input ?? "{}")).toEqual({
-      jobs: ["heartbeat", "sync-broker", "position-history", "extended-prices", "process-capital", "earnings-calendar", "check-filings", "earnings-estimates", "earnings-backfill", "check-events", "check-routine", "notify-urgent", "notify-digest", "notify-weekly"],
-      scheduledTime: "<aws.scheduler.scheduled-time>",
-    });
+  type TimedSchedule = Schedule & { Properties: { ScheduleExpressionTimezone: string } };
+  const TICK_JOB_LIST = ["heartbeat", "sync-broker", "position-history", "extended-prices", "process-capital", "earnings-calendar", "check-filings", "earnings-estimates", "earnings-backfill", "check-events", "check-routine", "notify-urgent", "notify-digest", "notify-weekly"];
+
+  it("ticks every 15 minutes on weekdays 07:00–17:45 ET and hourly otherwise, with the full job list (ADR-019)", () => {
+    production.resourceCountIs("AWS::Scheduler::Schedule", 4);
+    const expected = {
+      "trader-tick-production": "cron(0/15 7-17 ? * MON-FRI *)",
+      "trader-tick-weekday-quiet-production": "cron(0 0-6,18-23 ? * MON-FRI *)",
+      "trader-tick-weekend-quiet-production": "cron(0 * ? * SAT,SUN *)",
+    };
+    for (const [name, expression] of Object.entries(expected)) {
+      const tick = named(production, name) as TimedSchedule | undefined;
+      expect(tick?.Properties.ScheduleExpression).toBe(expression);
+      expect(tick?.Properties.ScheduleExpressionTimezone).toBe("America/New_York");
+      expect(JSON.parse(tick?.Properties.Target.Input ?? "{}")).toEqual({ jobs: TICK_JOB_LIST, scheduledTime: "<aws.scheduler.scheduled-time>" });
+    }
   });
 
   it("runs rebalance on its own schedule, every 15 minutes in weekday market hours", () => {
@@ -137,7 +145,7 @@ describe("EngineStack", () => {
   it("alarms on errors and on silence, emailing the owner", () => {
     production.resourceCountIs("AWS::CloudWatch::Alarm", 3);
     production.hasResourceProperties("AWS::CloudWatch::Alarm", { MetricName: "Errors", Threshold: 1, TreatMissingData: "notBreaching" });
-    production.hasResourceProperties("AWS::CloudWatch::Alarm", { MetricName: "Invocations", ComparisonOperator: "LessThanThreshold", TreatMissingData: "breaching" });
+    production.hasResourceProperties("AWS::CloudWatch::Alarm", { MetricName: "Invocations", ComparisonOperator: "LessThanThreshold", TreatMissingData: "breaching", Period: 3600, EvaluationPeriods: 2, DatapointsToAlarm: 2 });
     production.hasResourceProperties("AWS::SNS::Subscription", { Protocol: "email", Endpoint: "owner@example.com" });
   });
 
