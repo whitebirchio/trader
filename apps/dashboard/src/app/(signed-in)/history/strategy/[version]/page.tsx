@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { type Strategy, strategyVersion } from "@trader/core";
 import { StrategyDocument } from "@/components/strategy-document";

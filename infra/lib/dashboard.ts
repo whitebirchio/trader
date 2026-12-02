@@ -98,6 +98,8 @@ export class Dashboard extends Construct {
         // environment took about one, so a page load's burst (the page plus a
         // prefetch per link on screen) outran the 2-environment cap and got
         // 429s (#123). This needs no extra environments, so the cap still bounds cost.
+        // It doesn't help a cold start: a starting environment takes only the
+        // request that woke it, which is why the dashboard's links never prefetch.
         maxConcurrencyPerEnvironment: DASHBOARD_CONCURRENCY_PER_ENVIRONMENT,
         environmentVariables: {
           NODE_ENV: "production",

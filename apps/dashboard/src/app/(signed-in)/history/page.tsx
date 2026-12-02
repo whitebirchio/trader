@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { historyView } from "@trader/core";
 import { Info } from "@/components/info";
 import { SankeyChart } from "@/components/sankey";

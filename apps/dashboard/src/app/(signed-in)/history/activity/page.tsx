@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { activityView } from "@trader/core";
 import { Badge, Card, PhoneRow, RowsOnPhone, TableOnWide } from "@/components/ui";
 import { signedIn } from "@/lib/auth";

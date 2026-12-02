@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { Nav, Refresh } from "@/components/nav";
 import { signedIn } from "@/lib/auth";
 

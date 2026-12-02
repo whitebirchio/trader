@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import type { Strategy, Thesis } from "@trader/core";
 import { Badge, Card } from "@/components/ui";
 import { formatPct, safeHref } from "@/lib/format";

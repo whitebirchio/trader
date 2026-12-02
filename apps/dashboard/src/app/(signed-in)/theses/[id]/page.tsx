@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { THESIS_RANGES, headlineOf, parseRange, positionsView, thesisView } from "@trader/core";
 import { ExitList } from "@/components/exits";

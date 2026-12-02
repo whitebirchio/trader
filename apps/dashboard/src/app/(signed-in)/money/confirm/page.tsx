@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { moneyView, parseAmount } from "@trader/core";
 import { Card } from "@/components/ui";
 import { signedIn } from "@/lib/auth";
