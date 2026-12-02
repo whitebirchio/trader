@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { strategyHistory, strategyView } from "@trader/core";
 import { StrategyDocument } from "@/components/strategy-document";
 import { Card } from "@/components/ui";

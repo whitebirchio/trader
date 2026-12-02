@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { ideasView, positionsView } from "@trader/core";
 import { ExitList } from "@/components/exits";
 import { Info } from "@/components/info";

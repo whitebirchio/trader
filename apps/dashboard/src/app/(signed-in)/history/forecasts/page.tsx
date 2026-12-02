@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { trackRecordView } from "@trader/core";
 import { Badge, Card, PhoneRow, Signed } from "@/components/ui";
 import { signedIn } from "@/lib/auth";
