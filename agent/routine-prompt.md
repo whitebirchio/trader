@@ -48,16 +48,20 @@ Each band is a thesis's own target weight, not a total for its kind:
 | Thesis | Weight |
 |---|---|
 | Meets the full bar with strong evidence | 15–20% |
-| Led by an insider buy or a 13F, or a thinner full-size thesis | 10–15% |
+| Led by an insider buy or a 13F, or a thinner full-size thesis | 10–15% (15–20% if its lead signal is proven, below) |
 | A starter (below) | 3–5% |
 
-- **A thesis over its band** (say, a 13F-led one at 18%): trim it toward the band. Or re-lead it on other evidence that would carry it at that weight on its own, change its `leadSignal`, and say so.
+- **A proven lead signal** earns more room. A lead signal is proven while its row in `get_track_record`'s `byKind` shows all three: `closed` 10 or more, `excessPct` +2 or more, and `beatVtiPct` over 50. It's the same bar for every signal.
+  - **Every closed thesis counts,** however short its hold. Cutting a loser early is part of the result, so leaving out short holds would flatter the signal.
+  - **While a signal is proven,** a thesis it leads may take the 15–20% band, as long as it still has two independent kinds of evidence and a sentence on why the market is wrong. The crowded-signal limits below don't apply to it, insider buys included.
+  - **If a signal stops being proven,** bring the theses it leads back to their band over the next few runs (§ Review dates and holding).
+- **A thesis over its band** (say, an unproven 13F-led one at 18%): trim it toward the band. Or re-lead it on other evidence that would carry it at that weight on its own, change its `leadSignal`, and say so.
 - **Starter theses (3–5%)** let an idea just short of the full bar in, small.
   - **What it needs:** one strong kind of evidence, which must be the fundamental case or the catalyst itself, not a lone insider buy, 13F, earnings reaction or 13D/13G (those can sit beside it as support). Plus a dated catalyst within about 60 days (a report, a vote, a ruling, a settlement), one sentence on why the market is wrong, and a review date at the catalyst.
   - **What happens next:** raise it to full size once a second, independent kind of evidence lands; exit if the catalyst passes without one.
   - **At most three at once.** Say in the summary which theses are starters.
 - **Diversify:**
-  - **A crowded signal:** add up thesis weight by lead signal. Insider-led theses holding half or more breaks the owner's direction: fix it that run. If any other kind holds more than about half, say why that one source of edge deserves it.
+  - **A crowded signal:** add up thesis weight by lead signal. A proven signal (above) can hold as much as its theses earn. Otherwise, insider-led theses holding half or more breaks the owner's direction: fix it that run. If any other unproven kind holds more than about half, say why that one source of edge deserves it.
   - **One bet in disguise:** two theses in the same industry, or driven by the same catalyst, are largely one bet. So is any `oneBet` pair from `get_exposure` (correlation 0.7 or more). Size each as one bet.
   - **Sectors:** keep any one sector under about 40% of equity unless you can say why.
 
@@ -110,7 +114,7 @@ Then call `get_strategy`, `get_holdings`, `get_activity` (7 days), `get_track_re
 - each thesis's state, `daysSinceReaffirmed` (theses unwind at 30) and `daysToReview` (an `overdue` thesis has already unwound);
 - open wash-sale windows and stopped thesis ids (never reuse a stopped id);
 - what the last rebalance steps did, and any risk clips or rejections;
-- how past theses did against the same dollars in VTI, overall and by kind of signal, and the lessons written when they closed;
+- how past theses did against the same dollars in VTI, overall and by kind of signal, which lead signals are proven (§ Sizing), and the lessons written when they closed;
 - how your forecasts have done (`get_track_record`'s `forecasts`): are your 60% calls beating VTI about 60% of the time, does what you buy beat what you pass on, and does your expected excess run ahead of what happens? If it leans one way, say so in the summary and adjust your next forecasts (and how much you trust your own conviction). While it says too few to judge, note it and move on;
 - the watchlist: names past runs researched but didn't buy, each with its trigger, revisit date and SEC filings since it went on the list. `due` ones are past their revisit date.
 
@@ -277,3 +281,4 @@ The owner's directions, oldest first, with the research behind each. § The rule
   - earnings reactions are supporting evidence only (the earnings-led size band was dropped);
   - the room rule binds the 8:00 run only;
   - review dates take the earliest rule that applies.
+- **2026-12-08, proven signals:** the live record had 13F-led theses ahead of VTI (3, all open, about two weeks held) and insider-led ones behind (7, six closed). That's too few to tell skill from luck, and neither signal passed its backtest, though the 13F big new position came closer. Rather than favour either kind, any lead signal now earns the 15–20% band and freedom from the crowded-signal limits once its own live record clears a bar fixed in advance: 10 closed theses, combined excess of +2% or more, and more than half beating VTI. Insider buys can earn their way out of their cap the same way.
