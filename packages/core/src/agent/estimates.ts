@@ -48,7 +48,12 @@ export const ESTIMATES = {
   perTick: 1,
   /** A 30-day fall in either consensus this large (%) flags a held thesis estimates_falling. */
   fallingPct: "-3",
+  /** A fiscal year ending within this many days is in its final quarter: the next year's consensus is used instead. */
+  fiscalYearRollDays: 92,
 } as const;
+
+/** An ISO date `days` calendar days later. */
+const plusDays = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 const decimal = /^-?\d+(\.\d+)?$/;
@@ -76,20 +81,23 @@ function point(e: Record<string, unknown>): EstimatePoint {
 }
 
 /**
- * Alpha Vantage's EARNINGS_ESTIMATES reply: the first fiscal quarter and the
- * first fiscal year dated after `today`. The list runs years back and its
- * past periods can be mislabeled, so only a future period is trusted.
+ * Alpha Vantage's EARNINGS_ESTIMATES reply: the first fiscal quarter dated
+ * after `today`, and the first fiscal year ending more than
+ * `ESTIMATES.fiscalYearRollDays` after it (else the first future one). A year
+ * in its final quarter is mostly reported, so its revisions are the next
+ * quarter's again. The list runs years back and its past periods can be
+ * mislabeled, so only a future period is trusted.
  */
 export function parseEstimatesJson(body: string, today: string): EstimatesReply {
   const reply = readReply(body, "estimates");
   if ("refused" in reply) return reply.refused;
   const rows = Array.isArray(reply.json.estimates) ? (reply.json.estimates as Record<string, unknown>[]) : [];
-  const next = (horizon: string) =>
+  const after = (horizon: string, date: string) =>
     rows
-      .filter((e) => e.horizon === horizon && typeof e.date === "string" && isoDate.test(e.date) && e.date > today && num(e.eps_estimate_average) !== null)
+      .filter((e) => e.horizon === horizon && typeof e.date === "string" && isoDate.test(e.date) && e.date > date && num(e.eps_estimate_average) !== null)
       .sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
-  const q = next("fiscal quarter");
-  const y = next("fiscal year");
+  const q = after("fiscal quarter", today);
+  const y = after("fiscal year", plusDays(today, ESTIMATES.fiscalYearRollDays)) ?? after("fiscal year", today);
   if (!q && !y) return { status: "none" };
   return { status: "ok", quarter: q ? point(q) : null, fiscalYear: y ? point(y) : null };
 }

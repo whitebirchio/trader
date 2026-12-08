@@ -66,6 +66,19 @@ describe("parseEstimatesJson (#105)", () => {
     });
   });
 
+  it("uses the next fiscal year once the current one is in its final quarter, else the only future one", () => {
+    const years = (...rows: Record<string, unknown>[]) => JSON.stringify({ estimates: rows });
+    const calendarYears = years(row("2027-12-31", "fiscal year", "9.4"), row("2026-12-31", "fiscal year", "8.2"), row("2026-12-31", "fiscal quarter", "2.0"));
+    // Dec 8: FY2026 ends in 23 days, so FY2027 is the year that's still to be earned.
+    expect(parseEstimatesJson(calendarYears, "2026-12-08")).toMatchObject({ quarter: { period: "2026-12-31" }, fiscalYear: { period: "2027-12-31", eps: "9.4" } });
+    // Sept 30: FY2026 ends in 92 days, not more, so it's in its final quarter too.
+    expect(parseEstimatesJson(calendarYears, "2026-09-30")).toMatchObject({ fiscalYear: { period: "2027-12-31" } });
+    // Sept 29: 93 days left, so FY2026 is still the current year.
+    expect(parseEstimatesJson(calendarYears, "2026-09-29")).toMatchObject({ fiscalYear: { period: "2026-12-31", eps: "8.2" } });
+    // No next year listed: the current one, rather than none.
+    expect(parseEstimatesJson(years(row("2026-12-31", "fiscal year", "8.2")), "2026-12-08")).toMatchObject({ quarter: null, fiscalYear: { period: "2026-12-31" } });
+  });
+
   it("treats a notice as a refusal, and no future period as nothing", () => {
     expect(parseEstimatesJson('{"Information": "Our standard API rate limit is 25 requests per day."}', TODAY)).toMatchObject({ status: "limited", perSecond: false });
     expect(parseEstimatesJson('{"Information": "spread out your free API requests more sparingly (1 request per second)"}', TODAY)).toMatchObject({ status: "limited", perSecond: true });
