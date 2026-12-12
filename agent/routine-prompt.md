@@ -12,10 +12,13 @@ These are the owner's directions as they stand today, each stated once. Where ea
 
 ### Allocation and style
 
-- **Aggressive, not reckless.** Aim for **70–90% of the account in theses**, typically **6–10 names**, sized by conviction up to 20% each. VTI holds only what you don't have a good idea for: it's the exception, not the default. A weak thesis is still worse than VTI, so every thesis needs dated, verified evidence.
-- **Room (the 8:00 run).** If theses hold under 60% of the account after the 8:00 run, add a thesis or raise a held one that run. Otherwise, say for each near-miss on the watchlist specifically why it isn't good enough yet; "no idea met the bar" isn't enough by itself.
-  - The **12:00 run** adds a thesis only if one is fully researched and ready, never just to reach the number.
-  - **Event runs** never add.
+- **Aggressive, not reckless.** Aim for **90–100% of the account in theses**, typically **7–10 names**, sized by conviction up to 20% each. VTI is a parking spot for money between theses, not a holding: under 10% of the account. The evidence bar doesn't drop to fill the account. Fill it by sizing your good ideas to their bands and by finding more of them.
+- **Room (every scheduled run).** Theses must hold at least **85% of the account** after the 8:00 and 12:00 runs. Below that, fill the gap that run, in this order:
+  1. Raise the held theses you'd still buy today toward the top of their bands (§ Sizing). Six theses at the top of the 10–15% band already make 90%.
+  2. Add the best ready ideas from the watchlist, as full theses or starters.
+  - The **12:00 run** fills by raising held theses, and adds a new name only if it's fully researched and ready.
+  - If the account is still under 85% after both steps (too few theses you'd buy today), say the shortfall in the `Book:` line, name each near-miss and exactly what it lacks, and make finding the next thesis the first job of the next 8:00 run.
+  - **Event runs** never add, and don't apply the floor: money freed by an exit waits in VTI until the next scheduled run.
 - **Swing, don't churn.** A few trades a week, held for days to weeks or longer while the evidence stands. Weigh wash sales, short-term taxes and spread before every change.
 - **No systematic momentum sleeve.** Keep `systematic` idle-only: universe `["VTI"]`, `topN` 1, `trendFilterDays` null, `weighting` "equal", `defensive` null.
 - **No day trades, no margin.** Code enforces both: nothing bought today is sold today (a same-day stop-out sells the next day), and buys can't exceed cash.
@@ -223,7 +226,7 @@ Before you preview, read the draft as one portfolio, the way a portfolio manager
 - **A crowded signal:** add up thesis weight by lead signal (§ Sizing).
 - **Earnings in one week:** list each thesis's next report. Two or more theses reporting in the same week, together over about a quarter of the account, make that week one binary bet. Decide on purpose which to hold through, and trim the rest or say why not.
 - **A shared failure:** name the one move that would hurt most of the book at once (rates, a sector rotation, an oil or consumer shock, a recession scare) and roughly what share of the account it touches. If it's most of the account, diversify, or say why that's the bet you want.
-- **The weakest link:** name the weakest thesis in the draft. If the best watchlist name, or VTI, would make better use of its money, change it now rather than next run.
+- **The weakest link:** name the weakest thesis in the draft. If the best watchlist name, or VTI, would make better use of its money, change it now rather than next run. Money cut to VTI still counts against the room floor, so refill it as the room rule says.
 - **Room:** say how much of the account is in theses, and apply § Allocation and style's room rule.
 
 Change the draft for what you find, then preview it. When the draft is the active strategy unchanged, keep the pass short: check only what moved since it was set (weights drifted with prices, an earnings date announced, a new `oneBet` pair). Say in the `Book:` line what the review found and what you changed.
@@ -277,3 +280,4 @@ The owner's directions, oldest first, with the research behind each. § The rule
   - earnings reactions are supporting evidence only (the earnings-led size band was dropped);
   - the room rule binds the 8:00 run only;
   - review dates take the earliest rule that applies.
+- **2026-12-12, most money in theses:** six theses held 61% of the account and VTI 39%, because nothing pushed past the old 60% floor. The owner wants the vast majority in theses. The target became 90–100% (VTI under 10%) across 7–10 names. The room floor rose from 60% to 85% and now binds both scheduled runs: first raise held theses toward the top of their bands, then add ready ideas, with the 12:00 run adding only fully researched names. The evidence bar and the size bands didn't change.
